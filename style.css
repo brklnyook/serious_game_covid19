@@ -1,0 +1,372 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #14181f; color: #e8ecf1;
+  font-family: "Noto Sans KR", sans-serif; }
+
+/* 지도·오른쪽 메뉴·하단 진행 바를 하나로 묶는 컨테이너: 데스크톱은 화면의 92% + 4px, 가운데 정렬(좌우 여백 4% − 2px씩) */
+.layout {
+  display: grid; height: 100vh; gap: 10px; padding: 20px 0;
+  width: calc(92% + 4px); margin: 0 auto;
+  grid-template-columns: 1fr 320px;
+  grid-template-rows: 1fr auto;
+  grid-template-areas: "world panel" "status status";
+}
+
+.world-box { grid-area: world; min-width: 0; min-height: 0; display: flex; flex-direction: column;
+  align-items: flex-start; gap: 6px; }
+/* 가로 4 : 세로 3 */
+#world {
+  aspect-ratio: 4 / 3; background: #1d2430; border: 2px solid #2f3a4b; border-radius: 6px;
+  width: 100%; max-width: 100%; max-height: calc(100% - 34px); object-fit: contain;
+}
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: #b8c2d0; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
+
+.panel { grid-area: panel; background: #1d2430; border: 1px solid #2f3a4b; border-radius: 6px;
+  padding: 14px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.panel h1 { font-size: 18px; margin: 0 0 12px; }
+/* 탭: 고정 영역(제목·버튼·예산) 아래에서 클릭으로 전환 */
+.tabs { display: flex; gap: 4px; margin: 12px 0 8px; border-bottom: 2px solid #2f3a4b; }
+.tabs button { flex: 1; padding: 9px 2px; border: 0; border-radius: 6px 6px 0 0; background: transparent;
+  color: #8fa3bd; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.tabs .badge { font-style: normal; font-weight: 400; font-size: 11px; margin-left: 2px; opacity: 0.85; }
+.tabs .newDot { margin-left: 4px; padding: 1px 4px; border-radius: 8px; background: #ff9f6b; color: #14181f; font-size: 10px; font-weight: 700; }
+
+/* 개념 카드 */
+.card { margin-bottom: 12px; padding: 14px; border-radius: 10px; border: 2px solid #2f3a4b; background: #262f3e; }
+.card.got { border-color: #ffd166; background: #2a2f3a; cursor: pointer; }
+.card.got:hover { background: #303644; }
+.card.got:focus-visible { outline: 2px solid #3a7bd5; outline-offset: 2px; }
+.card.got.open { background: #303644; }
+.cardToggle { margin-top: 10px; font-size: 12px; color: #8fa3bd; text-align: right; }
+.concept { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #4a5870; }
+.concept h4 { margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.3px; color: #ffd166; }
+.concept p { margin: 0 0 6px; font-size: 14px; line-height: 1.6; color: #e8ecf1; }
+.concept .reflectTitle { margin-top: 12px; }
+.concept .reflect { padding: 8px 10px; border-radius: 6px; background: #1f2a3a; border-left: 3px solid #3a7bd5; }
+.exampleRich p { margin: 0 0 6px; font-size: 14px; line-height: 1.5; }
+.exampleRich h5 { margin: 8px 0 2px; font-size: 13px; color: #ffd166; }
+.exampleRich ul { margin: 0; padding-left: 18px; }
+.exampleRich li { margin-bottom: 3px; font-size: 13px; line-height: 1.5; color: #d5dce6; }
+.card.locked { border-style: dashed; opacity: 0.8; text-align: center; }
+.card.warn { border-color: #ff9f6b; }
+.card.got.warn { background: #3a2f2a; }
+.card.got.warn:hover, .card.got.warn.open { background: #43342d; }
+.cardKind.warn { background: #c2410c; }
+.card.warn h3 { color: #ffb27d; }
+.card.locked.warn h3 { color: #66738a; }
+.cardKind { display: inline-block; padding: 1px 8px; border-radius: 10px; background: #3a7bd5; color: #fff; font-size: 11px; font-weight: 600; }
+.card h3 { margin: 8px 0 8px; font-size: 18px; color: #ffd166; }
+.cardIcon { margin-right: 8px; font-size: 22px; vertical-align: -2px; }
+.card.locked h3 { color: #66738a; font-size: 28px; margin: 6px 0; }
+.card dl { margin: 0; }
+.card dt { margin-top: 8px; font-size: 12px; font-weight: 700; color: #8fa3bd; letter-spacing: 0.3px; }
+.card dd { margin: 2px 0 0; font-size: 14px; line-height: 1.5; color: #e8ecf1; }
+.cardHint { margin: 0; font-size: 13px; color: #b8c2d0; line-height: 1.5; }
+.tabs button:hover { color: #e8ecf1; }
+.tabs button.on { background: #3a7bd5; color: #fff; }
+.tabPane { flex: 1; min-height: 80px; overflow-y: auto; padding-right: 4px; }
+.tabPane.hidden { display: none; }
+.tabPane .group:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.buttons { display: flex; gap: 8px; margin-bottom: 10px; }
+.buttons button { flex: 1; padding: 8px; border: 0; border-radius: 4px; background: #3a7bd5;
+  color: #fff; font-size: 14px; cursor: pointer; }
+.buttons button:hover:not(:disabled) { background: #4b8be6; }
+.buttons button:disabled { background: #2f3a4b; color: #66738a; cursor: not-allowed; }
+.buttons.speed button { background: #2f3a4b; }
+.buttons.speed button.on { background: #3a7bd5; }
+
+.group { margin-top: 14px; padding-top: 10px; border-top: 1px solid #2f3a4b; }
+.group h2 { font-size: 13px; margin: 0 0 8px; color: #8fa3bd; font-weight: 500; }
+.budget { margin-top: 0; padding-top: 0; border-top: 0; }
+.budgetRow { display: flex; justify-content: space-between; align-items: baseline; padding: 5px 0; font-size: 14px; }
+.budgetRow b { color: #ffd166; font-size: 16px; font-variant-numeric: tabular-nums; }
+.budget small { display: block; color: #7d8aa0; font-size: 12px; margin-top: 2px; }
+.budgetRow.plan { border-top: 1px dashed #2f3a4b; margin-top: 4px; }
+.budgetRow.plan b { color: #ff9f6b; }
+.locked { opacity: 0.5; pointer-events: none; }
+.ctl { margin-bottom: 12px; }
+.ctl label { display: flex; justify-content: space-between; font-size: 14px; }
+.ctl .val { color: #ffd166; font-variant-numeric: tabular-nums; }
+.ctl small { display: block; color: #7d8aa0; font-size: 12px; margin-top: 2px; }
+.ctl input[type=range] { width: 100%; }
+.stepper { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.stepper button { width: 38px; height: 34px; border: 0; border-radius: 4px; background: #3a7bd5;
+  color: #fff; font-size: 20px; line-height: 1; cursor: pointer; }
+.stepper button:hover:not(:disabled) { background: #4b8be6; }
+.stepper button:disabled { background: #2f3a4b; color: #66738a; cursor: not-allowed; }
+.stepper .val { flex: 1; text-align: center; font-size: 16px; background: #14181f; border-radius: 4px; padding: 6px 0; }
+
+.world-box { position: relative; }
+.modal { position: absolute; transform: translate(-50%, -50%); z-index: 5; min-width: 300px; max-width: 90%;
+  background: rgba(20, 24, 31, 0.96); border: 2px solid #ffd166; border-radius: 10px; padding: 18px 24px;
+  text-align: center; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6); }
+.modal.hidden { display: none; }
+.modal h2 { margin: 0 0 10px; font-size: 20px; color: #ffd166; }
+.modal ul { list-style: none; margin: 0 0 14px; padding: 0; font-size: 14px; line-height: 1.7; color: #d5dce6; }
+.modal b { color: #ffd166; }
+.modal button { padding: 9px 22px; border: 0; border-radius: 4px; background: #3a7bd5; color: #fff;
+  font-size: 15px; cursor: pointer; }
+.modal button:hover { background: #4b8be6; }
+
+/* 시작 화면: 첫 턴 전에만 뜨는 설정 창 (한 주 종료 안내창보다 크게) */
+.modal.setup { width: min(560px, 94%); min-width: 440px; padding: 26px 34px; text-align: left; }
+.modal.setup h2 { font-size: 24px; text-align: center; margin-bottom: 6px; }
+.setupNote { margin: 0 0 14px; text-align: center; font-size: 14px; color: #b8c2d0; }
+.setupRow { display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  padding: 10px 0; border-top: 1px solid #2f3a4b; }
+.setupName { flex: 1; min-width: 0; }
+.setupName b { display: block; color: #e8ecf1; font-size: 16px; }
+.setupName small { display: block; color: #8fa3bd; font-size: 12px; margin-top: 2px; }
+.modal .stepper { width: 190px; margin-top: 0; }
+.modal .stepper button { width: 38px; height: 34px; padding: 0; font-size: 20px; line-height: 1; }
+.modal .stepper button:disabled { background: #2f3a4b; color: #66738a; cursor: not-allowed; }
+.modal.setup #modalBtn { display: block; margin: 20px auto 0; padding: 11px 38px; font-size: 16px; }
+.paneNote { margin: 0 0 10px; padding: 8px 10px; border-radius: 4px; background: #262f3e; color: #b8c2d0; font-size: 12px; line-height: 1.5; }
+.ctl label.switch { align-items: center; margin-bottom: 8px; font-size: 15px; font-weight: 600; }
+.contactLine { margin-top: 6px; padding: 5px 8px; border-radius: 4px; background: #262f3e;
+  font-size: 13px; color: #b8c2d0; }
+.contactLine.active { background: #1f3b2c; color: #8be0a8; }
+.transLine { margin-top: 6px; padding: 5px 8px; border-radius: 4px; background: #262f3e;
+  font-size: 13px; color: #b8c2d0; }
+.transLine.active { background: #1f3b2c; color: #8be0a8; }
+.code { font-style: normal; font-size: 11px; font-weight: 400; color: #8fa3bd; margin-left: 4px; }
+.ctl label.switch input { width: 18px; height: 18px; cursor: pointer; }
+
+.statusbar { grid-area: status; background: #1d2430; border: 1px solid #2f3a4b; border-radius: 6px;
+  padding: 10px 14px; display: flex; flex-direction: column; gap: 8px;
+  font-size: 15px; font-variant-numeric: tabular-nums; }
+/* 두 문단(줄): 첫째 문단 오른쪽 끝에 주황 안내 글자, 둘째 문단은 전파 확률 ~ 최대 동시 증상자 */
+.sbRow { display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: center; }
+.sbTop .msg { margin-left: auto; flex-shrink: 0; text-align: right; }
+.statusbar b { color: #ffd166; }
+.statusbar .item i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
+.statusbar .msg { margin-left: auto; color: #ff9f6b; }
+
+/* 시작 화면(타이틀): 게임 화면 전체를 덮는다 */
+.intro { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center;
+  padding: 24px; background: radial-gradient(ellipse at 50% 40%, #243044 0%, #14181f 70%); }
+.intro.hidden, .introBox.hidden { display: none; }
+.introBox { text-align: center; max-width: 720px; }
+.introBox h1 { margin: 0; font-size: clamp(40px, 9vw, 92px); font-weight: 800; letter-spacing: 1px; color: #e8ecf1; line-height: 1.1; }
+.introBox h2 { margin: 0 0 14px; font-size: clamp(28px, 5vw, 44px); color: #ffd166; }
+.introSub { margin: 12px 0 40px; font-size: clamp(18px, 3.2vw, 30px); letter-spacing: 2px; color: #ffb27d; }
+.introBody { margin: 0 0 30px; font-size: 18px; line-height: 1.7; color: #b8c2d0; }
+.introBtns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+.introBtn { min-width: 160px; padding: 14px 30px; border: 2px solid #3a7bd5; border-radius: 10px; background: transparent;
+  color: #e8ecf1; font-size: 20px; font-weight: 700; cursor: pointer; }
+.introBtn:hover { background: #2f3a4b; }
+.introBtn.primary { background: #3a7bd5; color: #fff; }
+.introBtn.primary:hover { background: #4b8be6; }
+.intro { align-items: initial; justify-content: initial; overflow-y: auto; }
+.intro > .introBox { margin: auto; }   /* 화면보다 길어져도 위가 잘리지 않게 가운데 정렬 */
+
+/* 개념 학습 화면: 왼쪽 개념 제목 버튼 + 오른쪽 가로 4 : 세로 3 내용 칸 */
+.introBox.learn { width: min(1120px, 100%); max-width: none; text-align: left; }
+.introBox.learn h2 { text-align: center; margin-bottom: 18px; }
+.learnLayout { display: grid; grid-template-columns: 210px 1fr; gap: 18px; align-items: start; margin-bottom: 22px; }
+.learnList { display: flex; flex-direction: column; gap: 8px; }
+.learnItem { padding: 13px 14px; border: 2px solid #2f3a4b; border-radius: 10px; background: #1d2430;
+  color: #b8c2d0; font-size: 16px; font-weight: 700; text-align: center; cursor: pointer; }
+.learnItem:hover { background: #2a3445; }
+.learnItem.on { border-color: #3a7bd5; background: #263a58; color: #fff; }
+/* 개념 내용 칸: 흰 배경, 안의 내용은 모두 가운데 정렬 (흰 배경에 맞게 글자는 진한 색) */
+.learnViewer { container-type: inline-size; aspect-ratio: 4 / 3; width: min(100%, calc((100vh - 230px) * 4 / 3));
+  padding: 40px 22px 16px; background: #fff; border: 2px solid #cfd8e3; border-radius: 12px;   /* 위쪽 40px 간격을 두고 제목을 상단에 */
+  display: flex; flex-direction: column; align-items: center; text-align: center; }
+.learnViewer h3 { margin: 0 0 8px; font-size: 24.67px; /* 18px + 5pt */ line-height: 1.25; color: #25344a; }
+/* 제목 아래 본문(도식·설명·보기 전환 버튼)은 남은 칸의 세로 가운데 */
+.learnBody { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.learnToggle { display: inline-flex; align-self: center; margin: 4px 0 0; border: 2px solid #3a7bd5; border-radius: 8px; overflow: hidden; }   /* 설명 문구 바로 아래 4px */
+.learnToggle button { padding: 7px 16px; border: 0; background: transparent; color: #3a7bd5; font-size: 14px; font-weight: 700; cursor: pointer; }
+.learnToggle button:hover:not(.on) { background: #eaf2fc; }
+.learnToggle button.on { background: #3a7bd5; color: #fff; }
+.learnDesc { margin: 14px 0 0; width: 100%; font-size: 15px; line-height: 1.65; color: #25344a; text-align: center; }
+
+/* 도식: 글자·상자 크기가 칸 너비에 맞춰 같이 커지고 작아진다 */
+.viz { font-size: calc(100cqw / 50); flex: 0 0 auto; width: 100%; }
+.vizWide { display: grid; align-items: center; row-gap: 0; margin-top: 4px; }
+.vizTall { display: none; }
+.vcell { display: flex; justify-content: center; }
+.vbox { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 4.6em;
+  padding: .8em .5em; border-radius: .9em; text-align: center; border: .2em solid transparent; }
+.vsym { font-size: 1.35em; line-height: 1.25; }
+.vname { margin-top: .25em; font-size: .95em; line-height: 1.3; }
+.vbox.big .vsym { font-size: 2em; }
+.tone-beige { background: #e8dfcf; color: #25344a; }
+.tone-navy { background: #25344a; color: #fff; }
+.tone-slate { background: #5b7592; color: #fff; }
+.tone-white { background: #fff; color: #25344a; border-color: #5b7592; }
+.tone-slatelight { background: #c9d6e3; color: #25344a; }   /* 용어 목록의 H: 진한 칸(전파 가능)과 헷갈리지 않게 연한 청회색 */
+
+/* 용어 정리 목록: 기호 칸 + 이름(영문명)과 설명. 진한 칸(E2, I1, I2)은 전파 가능한 구획 */
+.terms { width: 100%; font-size: max(11px, calc(100cqw / 66)); display: flex; flex-direction: column; gap: .5em; }
+/* 줄(구획)마다 테두리 칸 하나. 한국어 용어(영문명)와 설명은 문단을 나누지 않고 한 줄로 이어 쓴다 */
+.termRow { display: flex; align-items: center; justify-content: center; gap: .7em; padding: .45em .8em;
+  border: .12em solid #b9c7d8; border-radius: .8em; background: #fff; }
+.termSym { flex: 0 0 3.2em; display: flex; align-items: center; justify-content: center; padding: .3em 0; border-radius: .6em;
+  border: .15em solid transparent; font-size: 1.3em; line-height: 1.1; }
+.termLine { flex: 1; min-width: 0; margin: 0; text-align: center; font-size: 1em; line-height: 1.4; color: #25344a; }
+.termName { font-weight: 700; }
+.termEn { color: #4f6783; }
+.termDesc { color: #25344a; }
+.termNote { margin: .9em 0 0; width: 100%; font-size: max(11px, calc(100cqw / 66)); text-align: center; color: #4f6783; }
+.varr, .vtarr { position: relative; display: flex; align-items: center; justify-content: center; color: #9db4c0; min-width: 0; }
+.varr::before, .vtarr::before { content: ''; flex: 1; background: currentColor; }
+.varr::after, .vtarr::after { content: ''; width: 0; height: 0; border: .7em solid transparent; }
+.varr.r, .varr.l { padding: 0 .3em; } .varr.l { flex-direction: row-reverse; }
+.varr.d, .varr.u, .vtarr { flex-direction: column; padding: .3em 0; } .varr.u { flex-direction: column-reverse; }
+.varr.r::before, .varr.l::before { height: .4em; }
+.varr.d::before, .varr.u::before, .vtarr::before { width: .4em; }
+.varr.r::after { border-left: .95em solid currentColor; border-right: 0; }
+.varr.l::after { border-right: .95em solid currentColor; border-left: 0; }
+.varr.d::after, .vtarr::after { border-top: .95em solid currentColor; border-bottom: 0; }
+.varr.u::after { border-bottom: .95em solid currentColor; border-top: 0; }
+.vlabel { position: absolute; left: calc(50% + 1.1em); top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: .95em; color: #4f6783; }
+.vnote { margin: .5em 0 0; font-size: .95em; line-height: 1.4; text-align: center; color: #4f6783; align-self: start; }
+
+/* 칸이 좁으면(휴대폰 등) 세로 도식으로 바뀐다: 위에서 아래로, 분기는 들여쓴 갈래로 */
+@container (max-width: 520px) {
+  .vizWide { display: none; }
+  .vizTall { display: flex; flex-direction: column; align-items: center; font-size: 14px; }
+  .vizTall .vbox { width: min(100%, 17em); }
+  .vtarr { height: 2.9em; width: 100%; }
+  .vbranches { display: flex; flex-direction: column; gap: .7em; width: 100%; }
+  .vbranch { display: flex; flex-direction: column; align-items: center; border-left: .25em solid #9db4c0; padding-left: .8em; margin-left: .4em; }
+  .vsym { font-size: 1.25em; }
+  .terms { font-size: 13px; }
+  .termRow { flex-direction: column; align-items: center; gap: .3em; }
+  .termSym { flex: 0 0 auto; width: 4em; }
+  .termNote { font-size: 13px; }
+}
+@media (max-width: 760px) {
+  .learnLayout { grid-template-columns: 1fr; }
+  .learnList { flex-direction: row; overflow-x: auto; }
+  .learnItem { white-space: nowrap; }
+  .learnViewer { width: 100%; }
+}
+
+/* 감염 추이 사이드바: 화면 오른쪽 가장자리에서 펼쳐지는 겹침 패널 (게임 배치는 그대로) */
+.trendToggle { position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 20;
+  width: 34px; height: 76px; border: 0; border-radius: 10px 0 0 10px; background: #3a7bd5; color: #fff;
+  font-size: 18px; cursor: pointer; box-shadow: -2px 2px 10px rgba(0, 0, 0, 0.4); }
+.trendToggle:hover { background: #4b8be6; }
+.trendToggle.hidden { display: none; }
+.trendSidebar { position: fixed; top: 0; right: 0; height: 100vh; width: min(380px, 100vw); z-index: 30;
+  background: #1d2430; border-left: 1px solid #2f3a4b; box-shadow: -6px 0 24px rgba(0, 0, 0, 0.5);
+  padding: 16px; overflow-y: auto; transform: translateX(100%); visibility: hidden;
+  transition: transform 0.25s ease, visibility 0s linear 0.25s; }
+.trendSidebar.open { transform: translateX(0); visibility: visible; transition: transform 0.25s ease; }
+@media (prefers-reduced-motion: reduce) { .trendSidebar, .trendSidebar.open { transition: none; } }
+.trendHead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.trendHead h2 { margin: 0; font-size: 18px; }
+.trendClose { padding: 7px 12px; border: 0; border-radius: 6px; background: #2f3a4b; color: #e8ecf1; font-size: 13px; cursor: pointer; }
+.trendClose:hover { background: #3a4860; }
+.trendLatest { margin-bottom: 8px; font-size: 16px; color: #b8c2d0; }
+.trendLatest b { font-size: 30px; color: #ffd166; font-variant-numeric: tabular-nums; }
+.trendLatest small { color: #8fa3bd; font-size: 12px; }
+.trendChart { position: relative; touch-action: pan-y; }
+.trendChart svg { display: block; width: 100%; height: auto; }
+.trendChart .gridLine { stroke: #2f3a4b; stroke-width: 1; }
+.trendChart .axisLine { stroke: #66738a; stroke-width: 1; }
+.trendChart .tick { fill: #8fa3bd; font-size: 10px; }
+.trendChart .axisTitle { fill: #b8c2d0; font-size: 11px; }
+.trendChart .guide { stroke: #ffd166; stroke-width: 1; stroke-dasharray: 3 3; }
+.trendTip { position: absolute; transform: translate(-50%, -100%); padding: 5px 9px; border-radius: 6px;
+  background: rgba(14, 18, 25, 0.96); border: 1px solid #ffd166; color: #e8ecf1; font-size: 12px;
+  white-space: nowrap; pointer-events: none; }
+.trendTip[hidden] { display: none; }
+.trendNote { margin-top: 12px; padding: 10px 12px; border-radius: 6px; background: #262f3e; font-size: 13px; line-height: 1.6; color: #b8c2d0; }
+.trendNote p { margin: 0 0 6px; }
+.trendNote p:last-child { margin-bottom: 0; }
+
+@media (max-width: 800px) {
+  /* 좁은 화면: 좌우 여백을 각각 14px로 (16px − 2px) */
+  .layout { width: calc(100% - 28px); grid-template-columns: 1fr; grid-template-rows: auto auto auto; height: auto;
+    grid-template-areas: "world" "panel" "status"; }
+  #world { max-height: none; }
+}
+
+/* 재생산수: 정의 칸, Rt 세 칸(세로 선으로 구분), ◀ ▶ 쪽 전환 */
+.terms.defs { font-size: max(13px, calc(100cqw / 52)); }
+.defRow { padding: .7em 1em; }
+.rtTitle { margin: 0 0 .8em; font-size: max(15px, calc(100cqw / 40)); color: #25344a; }
+.rtCols { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; font-size: max(13px, calc(100cqw / 52)); }
+.rtCol { display: flex; flex-direction: column; align-items: center; gap: .4em; padding: .2em .8em; line-height: 1.4; color: #25344a; }
+.rtCol + .rtCol { border-left: .12em solid #b9c7d8; }
+.rtCond { font-size: 1.5em; color: #1f3a5f; }
+.rtText { color: #25344a; }
+.pager { align-items: center; border-color: #3a7bd5; }
+.pager .pageNum { padding: 0 14px; font-size: 14px; font-weight: 700; color: #25344a; }
+.pager button:disabled { color: #b8c4d4; cursor: default; }
+.learnBody .termNote { margin-bottom: 4px; }
+
+/* 카드의 현재 값 경고 문구 */
+.cardAlert { margin: .6em 0 0; padding: .5em .7em; border-left: 4px solid #e0892b; background: #fff4e5; color: #7a4310; font-size: 13px; font-weight: 700; line-height: 1.45; }
+/* 재생산수 1쪽: 제목(용어 | 영문명) 줄과 설명을 다른 줄로 나누고, 설명은 제목보다 2pt 작게 */
+.defRow .termDesc { display: block; margin-top: .4em; font-size: calc(1em - 2pt); }
+
+/* 카드 획득 문구 */
+.cardGain { margin: .6em 0 0; padding: .5em .7em; border-left: 4px solid #3a7bd5; background: #eaf2fc; color: #1f3a5f; font-size: 13px; line-height: 1.45; }
+
+/* 예방접종 현재 접종률 */
+.vacLine { margin-top: 6px; padding: 5px 8px; border-radius: 4px; background: #262f3e; font-size: 13px; color: #b8c2d0; }
+.vacLine.active { background: #1f3b2c; color: #8be0a8; }
+
+/* 대응 정책 사이의 가로 구분선 (첫 정책 위에는 없다) */
+.policy .ctl:has(> label.switch) ~ .ctl:has(> label.switch) { border-top: 1px solid #3a475c; padding-top: 12px; }
+
+/* 감염 추이 그래프 전환 버튼 */
+.trendMode { display: flex; margin-bottom: 10px; border: 2px solid #3a7bd5; border-radius: 8px; overflow: hidden; }
+.trendMode button { flex: 1; padding: 7px 10px; border: 0; background: transparent; color: #9ec5ff; font-size: 14px; font-weight: 700; cursor: pointer; }
+.trendMode button:hover:not(.on) { background: #22324a; }
+.trendMode button.on { background: #3a7bd5; color: #fff; }
+
+/* 플레이 목표 표시 (지도 좌측 상단) */
+.goalHud { position: absolute; top: 8px; left: 8px; z-index: 3; padding: 6px 11px; border-radius: 6px; pointer-events: none;
+  background: rgba(20, 27, 38, 0.82); font-size: 14px; color: #d5dce6; }
+.goalHud b { color: #ffd166; font-variant-numeric: tabular-nums; }
+/* 시작 화면 목표 */
+.introSub { margin-bottom: 22px; }
+.introGoal { margin: 0 0 8px; font-size: clamp(18px, 2.6vw, 26px); font-weight: 700; color: #e8ecf1; }
+.introSubGoal { margin: 0 0 40px; font-size: clamp(14px, 1.9vw, 18px); color: #b8c2d0; }
+/* 최종 결과 화면 */
+.modal.report { width: min(460px, 94%); padding: 26px 30px; }
+.modal.report h2.reportHead { margin: 0 0 6px; font-size: 34px; line-height: 1.25; color: #e8ecf1; }
+.modal.report h2.reportHead b { font-size: 46px; color: #ffd166; }
+.reportSub { margin: 0 0 18px; font-size: 14px; color: #b8c2d0; }
+.reportRows { margin: 0 0 18px; text-align: left; }
+.reportRows div { display: flex; justify-content: space-between; padding: 8px 4px; border-top: 1px solid #3a475c; font-size: 15px; }
+.reportRows dt { color: #b8c2d0; }
+.reportRows dd { margin: 0; font-weight: 700; color: #ffd166; font-variant-numeric: tabular-nums; }
+
+/* 최종 결과: Show more / Show less */
+.reportMoreBtn { display: block; margin: 0 auto 12px; padding: 7px 18px; border: 2px solid #3a7bd5; border-radius: 8px; background: transparent; color: #9ec5ff; font-size: 14px; font-weight: 700; cursor: pointer; }
+.modal button.reportMoreBtn { background: transparent; padding: 7px 18px; }
+.modal button.reportMoreBtn:hover { background: #22324a; }
+.reportMore { margin: 0 0 14px; padding: 4px 4px 0; text-align: left; border-top: 1px solid #3a475c; }
+.reportMore[hidden] { display: none; }
+.reportMore h3 { margin: 12px 0 4px; font-size: 15px; color: #ffd166; }
+.modal .reportMore ul { margin: 0; padding-left: 18px; list-style: disc; font-size: 14px; line-height: 1.6; }
+.reportExcellent { margin: 10px 0 0; font-size: 22px; font-weight: 800; letter-spacing: 2px; color: #6bd68c; text-align: center; }
+
+/* Rₜ 그래프의 Rₜ = 1 기준선 */
+.trendChart .refLine { stroke: #ffd166; stroke-width: 1.5; stroke-dasharray: 5 4; }
+.trendChart .refText { fill: #ffd166; font-size: 10px; }
+
+/* 최종 결과 창: 화면 가운데에 고정하고, 위아래 화면 끝과 최소 50px 간격을 둔다. 내용이 넘치면 창 안에서 스크롤한다 */
+.modal.report { position: fixed; left: 50% !important; top: 50% !important; box-sizing: border-box;
+  max-height: calc(100vh - 100px); max-height: calc(100dvh - 100px); overflow-y: auto; overscroll-behavior: contain; }
+
+/* 감염병 설정 추천값 버튼 */
+.modal .presetBtn { display: block; width: 100%; margin: 0 0 6px; padding: 10px 14px; border: 2px solid #3a7bd5; background: transparent; color: #9ec5ff; font-size: 15px; font-weight: 700; }
+.modal .presetBtn:hover { background: #22324a; }
+.modal .presetBtn:disabled { border-color: #3a475c; color: #66738a; cursor: not-allowed; }
+.presetNote { margin: 0 0 12px; text-align: center; font-size: 12px; color: #8fa3bd; }
+
+/* 재생 속도 */
+.speedBox { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.speedLabel { font-size: 14px; color: #b8c2d0; }
+.speedBtns { display: flex; flex: 1; border: 2px solid #3a7bd5; border-radius: 6px; overflow: hidden; }
+.speedBtns button { flex: 1; padding: 6px 0; border: 0; background: transparent; color: #9ec5ff; font-size: 14px; font-weight: 700; cursor: pointer; }
+.speedBtns button:hover:not(.on) { background: #22324a; }
+.speedBtns button.on { background: #3a7bd5; color: #fff; }
