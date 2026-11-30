@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>감염병 시리어스 게임</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="layout">
+    <section class="world-box">
+      <canvas id="world" width="800" height="600"></canvas>
+      <div class="modal hidden" id="modal"></div>
+      <div class="legend" id="legend"></div>
+      <div class="goalHud" id="goalHud"></div>
+    </section>
+
+    <aside class="panel">
+      <h1>감염병 대응 본부</h1>
+      <div class="buttons">
+        <button id="btnPlay">1주 진행</button>
+        <button id="btnReset">초기화</button>
+      </div>
+      <div class="speedBox">
+        <span class="speedLabel">재생 속도</span>
+        <div id="speedBtns" class="speedBtns" role="group" aria-label="재생 속도">
+          <button data-speed="1" class="on" aria-pressed="true">1x</button>
+          <button data-speed="2" aria-pressed="false">2x</button>
+          <button data-speed="4" aria-pressed="false">4x</button>
+        </div>
+      </div>
+      <div id="budgetBox"></div>
+      <nav class="tabs" id="tabs">
+        <button data-tab="disease" class="on">감염병 설정</button>
+        <button data-tab="policy">대응 정책</button>
+        <button data-tab="cards" id="tabCards">개념 카드</button>
+      </nav>
+      <div class="tabPane" id="paneDisease"></div>
+      <div class="tabPane hidden" id="panePolicy"></div>
+      <div class="tabPane hidden" id="paneCards"></div>
+    </aside>
+
+    <footer class="statusbar" id="statusbar"></footer>
+  </main>
+
+  <!-- 감염 추이 사이드바: 화면 오른쪽에서 펼쳐지며, 접혀 있어도 ◀ 버튼이 보인다 -->
+  <button id="trendToggle" class="trendToggle" aria-expanded="false" aria-controls="trendSidebar" title="감염 추이 열기">◀</button>
+  <aside id="trendSidebar" class="trendSidebar" aria-hidden="true" aria-label="감염 추이">
+    <header class="trendHead">
+      <h2>감염 추이</h2>
+      <button id="trendClose" class="trendClose" aria-label="감염 추이 닫기">닫기 ✕</button>
+    </header>
+    <div id="trendMode" class="trendMode" role="group" aria-label="그래프 전환">
+      <button data-mode="total" aria-pressed="true" class="on">누적 감염자</button>
+      <button data-mode="current" aria-pressed="false">현재 감염자</button>
+      <button data-mode="rt" aria-pressed="false">Rₜ</button>
+    </div>
+    <div id="trendLatest" class="trendLatest"></div>
+    <div id="trendChart" class="trendChart"></div>
+    <div class="trendNote" id="trendNoteCur" hidden>
+      <p>현재 감염자 수는 해당 날짜에 감염 상태인 사람의 수입니다.</p>
+      <p>새로 감염된 사람보다 회복하거나 사망해 감염 상태에서 빠진 사람이 더 많으면 현재 감염자 수는 줄어듭니다.</p>
+    </div>
+    <div class="trendNote" id="trendNoteRt" hidden>
+      <p>Rₜ는 감염자 한 명이 평균 몇 명에게 새로 감염을 옮기는지 나타내는 값입니다. 최근 7일 동안 실제로 일어난 감염으로 계산합니다.</p>
+      <p>Rₜ가 1보다 크면 신규 감염이 늘어나는 방향, 1이면 대체로 유지되는 방향, 1보다 작으면 줄어드는 방향입니다.</p>
+    </div>
+    <div class="trendNote" id="trendNoteTotal">
+      <p>누적 감염자 수는 게임 시작부터 지금까지 발생한 감염을 합한 값입니다.</p>
+      <p>선이 가파를수록 하루 신규 감염자가 많고, 선이 완만해질수록 하루 신규 감염자가 줄고 있다는 뜻입니다.</p>
+    </div>
+  </aside>
+
+  <!-- 시작 화면: 처음 열 때만 보이고, 버튼을 클릭해야 다음으로 넘어간다 -->
+  <div id="intro" class="intro hidden" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+    <div id="introMain" class="introBox">
+      <h1 id="introTitle"></h1>
+      <p id="introSub" class="introSub"></p>
+      <p id="introGoal" class="introGoal"></p>
+      <p id="introSubGoal" class="introSubGoal"></p>
+      <div class="introBtns">
+        <button id="introStart" class="introBtn primary"></button>
+        <button id="introLearn" class="introBtn"></button>
+      </div>
+    </div>
+    <div id="introLearnView" class="introBox learn hidden">
+      <h2 id="introLearnTitle"></h2>
+      <div class="learnLayout">
+        <nav id="learnList" class="learnList" aria-label="개념 목록"></nav>
+        <section id="learnViewer" class="learnViewer" aria-live="polite"></section>
+      </div>
+      <div class="introBtns">
+        <button id="introBack" class="introBtn"></button>
+        <button id="introPlay" class="introBtn primary"></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/state.js"></script>
+  <script src="js/budget.js"></script>
+  <script src="js/rt.js"></script>
+  <script src="js/cards.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/trend.js"></script>
+  <script src="js/learn.js"></script>
+  <script src="js/intro.js"></script>
+  <script src="js/vaccine.js"></script>
+  <script src="js/report.js"></script>
+  <script src="js/preset.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
